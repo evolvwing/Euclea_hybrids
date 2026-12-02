@@ -4,8 +4,8 @@ const get = id => document.getElementById(id);
 const order = ['F2', 'BC', 'F1', 'Inc', 'Del'];
 const forewing = new URLSearchParams(location.search).get('trait') === 'forewing';
 const photos = new Map();
-const forewingStates = ['Inc-like', 'Del-like', 'Palmate', 'Ambiguous'];
-const forewingKey = 'euclea-adult-forewing-v2';
+const forewingStates = ['Inc-like', 'Palmate', 'Del-like', 'Ambiguous'];
+const forewingKey = 'euclea-adult-forewing-v3';
 let forewingEdits = {};
 if (forewing) {
   try {
@@ -181,7 +181,7 @@ if (forewing) {
 }
 get(forewing ? 'forewingTab' : 'hindwingTab').setAttribute('aria-current', 'page');
 get('stats').textContent = 'Loading adult photographs…';
-fetch('adults.json?v=forewing-reviewed-2')
+fetch('adults.json?v=forewing-reviewed-3')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
     const patternOrder = [...forewingStates, ''];
