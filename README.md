@@ -4,6 +4,12 @@
 
 Larval color phenotyping in *Euclea incisa*, *E. incisa × E. delphinii* F1 hybrids, F2 broods, and backcrosses. Includes a developmental contact sheet with 308 displayed F1 larval crops, plus 474 phenotype-review photographs, phenotype calls, and reproducible segregation analyses.
 
+## Adult dorsal phenotypes
+
+Browse [Hindwing melanism](https://evolvwing.github.io/Euclea_hybrids/adults.html) and [Forewing pattern](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=forewing). Each of the 175 photos represents one moth. Cross class and brood follow the source folders. The 5:3 crops align the body head-up and target a 12% margin along the limiting dimension. The web gallery uses downsized previews.
+
+Hindwing calls are provisional visual assessments relative to the forewing periphery within each photo. Review the four options (Dark, Intermediate, Light, Unclear) and export the CSV to share corrections. The BC expectation is light or intermediate. The scoring controls also allow dark so unexpected observations can be recorded. The forewing gallery is ready for review once categories are defined. The initial hindwing scores are in [the baseline CSV](data/adult_hindwing_melanism.csv).
+
 ## F1 Brood Plots
 
 [Figure 2, plotting workflow, and style guide](f1-brood-plots/README.md) for the crossing design, egg production, cocoon outcomes, development time, diapause, and forewing size.

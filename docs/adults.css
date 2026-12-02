@@ -1,0 +1,11 @@
+.adult-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.adult-photo { display: block; aspect-ratio: 5 / 3; background-repeat: no-repeat; }
+.adult-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+.adult-controls button { min-height: 42px; padding: 7px 5px; font-size: 13px; }
+.adult-controls button[aria-pressed="true"] { background: #205647; color: white; border-color: #205647; }
+.adult-view { margin-top: 12px; }
+.adult-view #large { height: auto; max-height: 70vh; width: auto; max-width: 100%; margin-inline: auto; aspect-ratio: 5 / 3; }
+.adult-view .adult-controls { max-width: 520px; margin-inline: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 650px) {
+  .adult-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

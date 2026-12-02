@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adult dorsal phenotypes | Euclea hybrids</title>
+  <link rel="stylesheet" href="style.css?v=c48b29819012">
+  <link rel="stylesheet" href="adults.css">
+  <script src="adults.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="eyebrow">EUCLEA / PHENOTYPE REVIEW</div>
+  <h1>Euclea hybrid phenotypes</h1>
+  <p>Review adult dorsal photographs and compare color phenotypes by brood.</p>
+  <nav aria-label="Phenotype galleries">
+    <a href="./?trait=instars">F1 hybrid larvae (L1 to L8)</a>
+    <a href="./?trait=crimson">Larval dorsal crimson patches</a>
+    <a href="./?trait=dorsal">Larval dorsal orange lines</a>
+    <a id="hindwingTab" href="adults.html" class="active">Hindwing melanism</a>
+    <a id="forewingTab" href="adults.html?trait=forewing">Forewing pattern</a>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <h2 id="traitTitle">Hindwing melanism</h2>
+    <p id="criterion">Assess the hindwing ground color against the dark forewing periphery in the same photograph. Dark hindwings are nearly as dark as the forewing edge. Intermediate hindwings are distinctly lighter but visibly brown or gray. Light hindwings are predominantly pale. Use Unclear if visibility or wear prevents a confident call.</p>
+    <p class="note" id="reviewHint">Initial scores are visual and provisional. Changes save in this browser. Export the CSV to share your review.</p>
+  </section>
+  <section class="toolbar">
+    <label>Cross<select id="cross"><option value="">All crosses</option></select></label>
+    <label>Brood<select id="brood"><option value="">All broods</option></select></label>
+    <label id="stateFilter">State<select id="state"><option value="">All states</option></select></label>
+    <label class="search">Find photograph<input id="search" placeholder="Filename or crop ID" type="search"></label>
+    <button id="export" type="button">Export hindwing scores</button>
+  </section>
+  <p id="autosave" role="status" aria-live="polite"></p>
+  <div id="stats" role="status"></div>
+  <div id="gallery"></div>
+</main>
+<dialog id="viewer">
+  <div class="dialogbar">
+    <strong id="viewName"></strong>
+    <button id="close" type="button">Close</button>
+  </div>
+  <div class="adult-view">
+    <canvas id="large" role="img" aria-label="Adult dorsal photograph"></canvas>
+    <div id="viewScore"></div>
+  </div>
+</dialog>
+</body>
+</html>
