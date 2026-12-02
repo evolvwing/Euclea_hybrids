@@ -5,7 +5,7 @@ const order = ['F2', 'BC', 'F1', 'Inc', 'Del'];
 const forewing = new URLSearchParams(location.search).get('trait') === 'forewing';
 const photos = new Map();
 const forewingStates = ['Inc-like', 'Del-like', 'Palmate', 'Ambiguous'];
-const forewingKey = 'euclea-adult-forewing-v1';
+const forewingKey = 'euclea-adult-forewing-v2';
 let forewingEdits = {};
 if (forewing) {
   try {
@@ -58,7 +58,7 @@ function forewingScore(row) {
 }
 
 function forewingExcluded(row) {
-  return forewingEdits[row.image_id]?.excluded === true;
+  return forewingEdits[row.image_id]?.excluded ?? (row.forewing_excluded === true);
 }
 
 function saveForewing(row, changes) {
@@ -181,7 +181,7 @@ if (forewing) {
 }
 get(forewing ? 'forewingTab' : 'hindwingTab').setAttribute('aria-current', 'page');
 get('stats').textContent = 'Loading adult photographs…';
-fetch('adults.json?v=forewing-review-1')
+fetch('adults.json?v=forewing-reviewed-2')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
     rows = data.filter(row => !row.excluded).sort((a, b) => order.indexOf(a.cross) - order.indexOf(b.cross) ||
