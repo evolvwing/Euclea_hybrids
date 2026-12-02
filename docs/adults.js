@@ -100,10 +100,10 @@ if (forewing) {
 }
 get(forewing ? 'forewingTab' : 'hindwingTab').setAttribute('aria-current', 'page');
 get('stats').textContent = 'Loading adult photographs…';
-fetch('adults.json?v=hindwing-order-1')
+fetch('adults.json?v=exclude-flash-1')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
-    rows = data.sort((a, b) => order.indexOf(a.cross) - order.indexOf(b.cross) ||
+    rows = data.filter(row => !row.excluded).sort((a, b) => order.indexOf(a.cross) - order.indexOf(b.cross) ||
       a.brood.localeCompare(b.brood, undefined, {numeric:true}) ||
       (forewing ? 0 : (a.hindwing_order ?? Infinity) - (b.hindwing_order ?? Infinity)) ||
       a.filename.localeCompare(b.filename));

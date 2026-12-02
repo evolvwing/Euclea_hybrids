@@ -6,7 +6,7 @@ Larval color phenotyping in *Euclea incisa*, *E. incisa × E. delphinii* F1 hybr
 
 ## Adult dorsal phenotypes
 
-Browse [Hindwing melanism](https://evolvwing.github.io/Euclea_hybrids/adults.html) and [Forewing pattern](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=forewing). Each of the 175 photos represents one moth. Cross class and brood follow the source folders. The 5:3 crops align the body head-up and target a 12% margin along the limiting dimension. The web gallery uses downsized previews.
+Browse [Hindwing melanism](https://evolvwing.github.io/Euclea_hybrids/adults.html) and [Forewing pattern](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=forewing). Each photo represents one moth. Both galleries show 173 photos. Two source photos (DSC_7656.JPG and DSC_7715.JPG) are excluded because the flash did not fire. Cross class and brood follow the source folders. The 5:3 crops align the body head-up and target a 12% margin along the limiting dimension. The web gallery uses downsized previews.
 
 The Hindwing melanism gallery orders moths from darker to lighter within each brood. The approximate display order starts from the initial visual assessment and uses hindwing-to-forewing contrast within each photograph to refine it. Photos without a reliable visual assessment appear last. The [initial visual assessment CSV](data/adult_hindwing_melanism.csv) remains available as a record. The Forewing pattern gallery displays photographs by brood and filename.
 
