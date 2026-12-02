@@ -162,7 +162,7 @@ if (forewing) {
   get('hindwingTab').classList.remove('active');
   get('forewingTab').classList.add('active');
   get('traitTitle').textContent = 'Forewing pattern';
-  get('criterion').textContent = 'Choose a pattern for each moth. Review edits save in this browser and can be exported as CSV.';
+  get('criterion').textContent = 'Within each brood, moths are sorted by forewing pattern. Review edits save in this browser and can be exported as CSV. Reload to apply the new sort order.';
   for (const id of ['forewingGuide', 'excludedFilter', 'forewingSaveStatus', 'exportForewing']) get(id).hidden = false;
   get('showExcluded').addEventListener('change', render);
   get('exportForewing').addEventListener('click', () => {
@@ -184,9 +184,12 @@ get('stats').textContent = 'Loading adult photographs…';
 fetch('adults.json?v=forewing-reviewed-2')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
+    const patternOrder = [...forewingStates, ''];
     rows = data.filter(row => !row.excluded).sort((a, b) => order.indexOf(a.cross) - order.indexOf(b.cross) ||
       a.brood.localeCompare(b.brood, undefined, {numeric:true}) ||
-      (forewing ? 0 : (a.hindwing_order ?? Infinity) - (b.hindwing_order ?? Infinity)) ||
+      (forewing
+        ? patternOrder.indexOf(forewingScore(a)) - patternOrder.indexOf(forewingScore(b))
+        : (a.hindwing_order ?? Infinity) - (b.hindwing_order ?? Infinity)) ||
       a.filename.localeCompare(b.filename));
     get('cross').append(...order.map(cross => new Option(cross)));
     updateBroods();
