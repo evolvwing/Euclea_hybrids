@@ -4,6 +4,15 @@ const get = id => document.getElementById(id);
 const order = ['F2', 'BC', 'F1', 'Inc', 'Del'];
 const forewing = new URLSearchParams(location.search).get('trait') === 'forewing';
 const photos = new Map();
+const forewingStates = ['Inc-like', 'Del-like', 'Palmate', 'Ambiguous'];
+const forewingKey = 'euclea-adult-forewing-v1';
+let forewingEdits = {};
+if (forewing) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(forewingKey) || '{}');
+    if (saved && typeof saved === 'object') forewingEdits = saved;
+  } catch {}
+}
 const position = (index, total) => total < 2 ? '0%' : `${100 * index / (total - 1)}%`;
 let rows = [];
 let activePhoto;
@@ -43,6 +52,61 @@ async function openPhoto(row) {
   }
 }
 
+function forewingScore(row) {
+  const pattern = forewingEdits[row.image_id]?.pattern;
+  return forewingStates.includes(pattern) ? pattern : (row.forewing_pattern || '');
+}
+
+function forewingExcluded(row) {
+  return forewingEdits[row.image_id]?.excluded === true;
+}
+
+function saveForewing(row, changes) {
+  forewingEdits[row.image_id] = { ...forewingEdits[row.image_id], ...changes };
+  try {
+    localStorage.setItem(forewingKey, JSON.stringify(forewingEdits));
+    get('forewingSaveStatus').textContent = `Review saved in this browser for ${row.filename}.`;
+  } catch {
+    get('forewingSaveStatus').textContent = 'Browser storage unavailable. Export your review to keep these changes.';
+  }
+}
+
+function forewingControls(row) {
+  const wrapper = element('div');
+  const status = element('div', '', 'forewing-card-status');
+  const controls = element('div', '', 'forewing-controls');
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', `Forewing pattern for ${row.image_id}`);
+  const buttons = forewingStates.map(state => {
+    const button = element('button', state);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      saveForewing(row, { pattern: state });
+      update();
+    });
+    return button;
+  });
+  const exclude = element('button', '', 'forewing-exclude');
+  exclude.type = 'button';
+  exclude.addEventListener('click', () => {
+    saveForewing(row, { excluded: !forewingExcluded(row) });
+    render();
+  });
+
+  function update() {
+    const pattern = forewingScore(row);
+    const excluded = forewingExcluded(row);
+    status.textContent = excluded ? `Excluded · ${pattern || 'Unscored'}` : (pattern || 'Unscored');
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(forewingStates[i] === pattern)));
+    exclude.textContent = excluded ? 'Restore' : 'Exclude';
+  }
+
+  controls.append(...buttons, exclude);
+  wrapper.append(status, controls);
+  update();
+  return wrapper;
+}
+
 function card(row) {
   const result = element('article', '', 'card');
   const button = element('button', '', 'photo adult-photo');
@@ -53,6 +117,7 @@ function card(row) {
   button.style.backgroundPosition = `${position(row.x, row.cols)} ${position(row.y, row.rows)}`;
   button.addEventListener('click', () => openPhoto(row));
   const meta = element('div', row.filename, 'meta');
+  if (forewing) meta.append(forewingControls(row));
   result.append(button, meta);
   return result;
 }
@@ -64,6 +129,7 @@ function render() {
   const matches = rows.filter(row =>
     (!cross || row.cross === cross) &&
     (!brood || row.brood === brood) &&
+    (!forewing || get('showExcluded').checked || !forewingExcluded(row)) &&
     (!query || row.image_id.toLowerCase().includes(query)));
   get('stats').textContent = `${matches.length} of ${rows.length} adult photographs`;
   const groups = new Map();
@@ -96,11 +162,26 @@ if (forewing) {
   get('hindwingTab').classList.remove('active');
   get('forewingTab').classList.add('active');
   get('traitTitle').textContent = 'Forewing pattern';
-  get('criterion').textContent = 'Browse the dorsal photographs. Forewing categories are awaiting definition.';
+  get('criterion').textContent = 'Choose a pattern for each moth. Review edits save in this browser and can be exported as CSV.';
+  for (const id of ['forewingGuide', 'excludedFilter', 'forewingSaveStatus', 'exportForewing']) get(id).hidden = false;
+  get('showExcluded').addEventListener('change', render);
+  get('exportForewing').addEventListener('click', () => {
+    if (!rows.length) return;
+    const header = ['image_id', 'filename', 'cross', 'brood', 'forewing_pattern', 'excluded'];
+    const csv = [header, ...rows.map(row => [
+      row.image_id, row.filename, row.cross, row.brood, forewingScore(row), forewingExcluded(row) ? 'yes' : ''
+    ])].map(fields => fields.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = element('a');
+    link.href = url;
+    link.download = 'adult_forewing_pattern_review.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 }
 get(forewing ? 'forewingTab' : 'hindwingTab').setAttribute('aria-current', 'page');
 get('stats').textContent = 'Loading adult photographs…';
-fetch('adults.json?v=exclude-flash-1')
+fetch('adults.json?v=forewing-review-1')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
     rows = data.filter(row => !row.excluded).sort((a, b) => order.indexOf(a.cross) - order.indexOf(b.cross) ||

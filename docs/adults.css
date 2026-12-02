@@ -5,3 +5,12 @@
 @media (max-width: 650px) {
   .adult-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#forewingGuide { padding-inline-start: 1.4rem; line-height: 1.6; }
+#excludedFilter { flex-direction: row; align-items: center; min-height: 44px; }
+#excludedFilter input { margin: 0; }
+.forewing-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+.forewing-controls button { min-height: 40px; padding: 6px 4px; font-size: 13px; }
+.forewing-controls button[aria-pressed="true"] { color: white; background: #205647; border-color: #205647; }
+.forewing-exclude { grid-column: 1 / -1; }
+.forewing-card-status { margin-top: 6px; }

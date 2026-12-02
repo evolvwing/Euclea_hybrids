@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Adult dorsal phenotypes | Euclea hybrids</title>
   <link rel="stylesheet" href="style.css?v=c48b29819012">
-  <link rel="stylesheet" href="adults.css?v=hindwing-order-1">
-  <script src="adults.js?v=exclude-flash-1" defer></script>
+  <link rel="stylesheet" href="adults.css?v=forewing-review-1">
+  <script src="adults.js?v=forewing-review-1" defer></script>
 </head>
 <body>
 <header>
@@ -25,12 +25,21 @@
   <section class="intro">
     <h2 id="traitTitle">Hindwing melanism</h2>
     <p id="criterion">Within each brood, moths run from darker to lighter hindwings. Photos with insufficient visibility for comparison appear last.</p>
+    <ul id="forewingGuide" hidden>
+      <li><strong>Inc-like</strong> — one continuous green patch on each forewing (Inc reference).</li>
+      <li><strong>Del-like</strong> — two discrete green patches on each forewing (Del reference).</li>
+      <li><strong>Palmate</strong> — a scalloped melanic pattern that expands toward the wing margins (F1 reference).</li>
+      <li><strong>Ambiguous</strong> — the pattern is unclear.</li>
+    </ul>
   </section>
   <section class="toolbar">
     <label>Cross<select id="cross"><option value="">All crosses</option></select></label>
     <label>Brood<select id="brood"><option value="">All broods</option></select></label>
     <label class="search">Find photograph<input id="search" placeholder="Filename or crop ID" type="search"></label>
+    <label id="excludedFilter" hidden><input id="showExcluded" type="checkbox">Show excluded</label>
+    <button id="exportForewing" type="button" hidden>Export forewing review CSV</button>
   </section>
+  <p id="forewingSaveStatus" class="note" role="status" hidden></p>
   <div id="stats" role="status"></div>
   <div id="gallery"></div>
 </main>
