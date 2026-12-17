@@ -263,7 +263,7 @@ for (const id of ['brood', 'search']) get(id).addEventListener('input', render);
 get('showExcluded').addEventListener('change', render);
 get('exportReview').addEventListener('click', exportReview);
 get('stats').textContent = `Loading ${unit}…`;
-fetch(cropped ? 'wing-crops.json?v=hindwing-binary-1' : 'adults.json?v=forewing-reviewed-4')
+fetch(cropped ? 'wing-crops.json?v=hindwing-binary-2' : 'adults.json?v=forewing-reviewed-4')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
     const records = cropped ? data[hindwingCrops ? 'hindwing' : 'forewing'] : data;
