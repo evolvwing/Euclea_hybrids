@@ -105,6 +105,7 @@ function reviewScore(row) {
 function scoreStatus(row) {
   if (edits[row.image_id]?.pattern) return 'reviewed';
   if (row.forewing_provisional) return 'provisional_visual';
+  if (forewingCrops && row.forewing_provisional === false) return 'reviewed';
   return '';
 }
 
@@ -260,7 +261,7 @@ for (const id of ['brood', 'search']) get(id).addEventListener('input', render);
 get('showExcluded').addEventListener('change', render);
 get('exportReview').addEventListener('click', exportReview);
 get('stats').textContent = `Loading ${unit}…`;
-fetch(cropped ? 'wing-crops.json?v=1' : 'adults.json?v=forewing-reviewed-4')
+fetch(cropped ? 'wing-crops.json?v=forewing-review-1' : 'adults.json?v=forewing-reviewed-4')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
     const records = cropped ? data[hindwingCrops ? 'hindwing' : 'forewing'] : data;
