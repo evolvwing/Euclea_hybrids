@@ -1,14 +1,24 @@
 'use strict';
 
 const get = id => document.getElementById(id);
-const order = ['Inc', 'Del', 'F1', 'F2', 'BC'];
+const trait = new URLSearchParams(location.search).get('trait');
+const forewingCrops = trait === 'FWs_cropped';
+const hindwingCrops = trait === 'HWs_cropped';
+const cropped = forewingCrops || hindwingCrops;
+const tab = forewingCrops ? 'forewingTab' : hindwingCrops ? 'hindwingTab' : 'pinnedTab';
+const order = cropped ? ['F2', 'BC', 'F1', 'Inc', 'Del'] : ['Inc', 'Del', 'F1', 'F2', 'BC'];
+const scoreField = hindwingCrops ? 'hindwing_melanism' : 'forewing_pattern';
+const states = hindwingCrops ? ['Dark', 'Intermediate', 'Light', 'Unclear'] :
+  ['Inc-like', 'Palmate', 'Del-like', 'Ambiguous'];
+const reviewKey = hindwingCrops ? 'euclea-hindwing-crops-v1' :
+  forewingCrops ? 'euclea-forewing-crops-v1' : 'euclea-adult-forewing-v4';
+const scoreLabel = hindwingCrops ? 'Hindwing melanism' : 'Forewing pattern';
+const unit = cropped ? 'specimens' : 'adult photographs';
 const photos = new Map();
-const forewingStates = ['Inc-like', 'Palmate', 'Del-like', 'Ambiguous'];
-const forewingKey = 'euclea-adult-forewing-v4';
-let forewingEdits = {};
+let edits = {};
 try {
-  const saved = JSON.parse(localStorage.getItem(forewingKey) || '{}');
-  if (saved && typeof saved === 'object') forewingEdits = saved;
+  const saved = JSON.parse(localStorage.getItem(reviewKey) || '{}');
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) edits = saved;
 } catch {}
 const position = (index, total) => total < 2 ? '0%' : `${100 * index / (total - 1)}%`;
 let rows = [];
@@ -32,53 +42,98 @@ function loadSheet(path) {
   return photos.get(path);
 }
 
+function drawTile(canvas, image, tile) {
+  canvas.width = tile.w;
+  canvas.height = tile.h;
+  canvas.getContext('2d').drawImage(image, tile.x * tile.w, tile.y * tile.h, tile.w, tile.h, 0, 0, tile.w, tile.h);
+}
+
+function tileBackground(element, tile) {
+  element.style.backgroundImage = `url("${tile.sheet}")`;
+  element.style.backgroundSize = `${100 * tile.cols}% ${100 * tile.rows}%`;
+  element.style.backgroundPosition = `${position(tile.x, tile.cols)} ${position(tile.y, tile.rows)}`;
+}
+
 async function openPhoto(row) {
-  activePhoto = row.image_id;
+  const requestedPhoto = Symbol();
+  activePhoto = requestedPhoto;
   const canvas = get('large');
   canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
   get('viewName').textContent = row.image_id;
   get('viewer').showModal();
   try {
     const image = await loadSheet(row.sheet);
-    if (activePhoto !== row.image_id) return;
-    canvas.width = row.w;
-    canvas.height = row.h;
-    canvas.getContext('2d').drawImage(image, row.x * row.w, row.y * row.h, row.w, row.h, 0, 0, row.w, row.h);
+    if (activePhoto !== requestedPhoto) return;
+    drawTile(canvas, image, row);
   } catch {
-    get('viewName').textContent = `${row.image_id} — image unavailable`;
+    if (activePhoto === requestedPhoto) get('viewName').textContent = `${row.image_id} — image unavailable`;
   }
 }
 
-function forewingScore(row) {
-  const pattern = forewingEdits[row.image_id]?.pattern;
-  return forewingStates.includes(pattern) ? pattern : (row.forewing_pattern || '');
+function wingImages(row, thumbnail) {
+  return row.wings.map(wing => {
+    const side = wing.side ? wing.side[0].toUpperCase() + wing.side.slice(1) : 'Wing';
+    const figure = element('span', '', 'wing-image');
+    const image = element(thumbnail ? 'span' : 'canvas', '', 'wing-tile');
+    image.setAttribute('role', 'img');
+    image.setAttribute('aria-label', `${side} ${forewingCrops ? 'forewing' : 'hindwing'} of ${row.image_id}`);
+    image.style.aspectRatio = `${wing.w} / ${wing.h}`;
+    const caption = element('span', thumbnail ? side : `${side} · ${wing.filename}`, 'wing-side');
+    if (thumbnail) {
+      tileBackground(image, wing);
+    } else {
+      loadSheet(wing.sheet).then(sheet => drawTile(image, sheet, wing)).catch(() => {
+        caption.textContent += ' · Image unavailable';
+      });
+    }
+    figure.append(image, caption);
+    return figure;
+  });
 }
 
-function forewingExcluded(row) {
-  return forewingEdits[row.image_id]?.excluded ?? (row.forewing_excluded === true);
+function openCrops(row) {
+  get('viewName').textContent = row.image_id;
+  get('largeWings').replaceChildren(...wingImages(row, false));
+  get('viewer').showModal();
 }
 
-function saveForewing(row, changes) {
-  forewingEdits[row.image_id] = { ...forewingEdits[row.image_id], ...changes };
+function reviewScore(row) {
+  const score = edits[row.image_id]?.pattern ?? row[scoreField];
+  return states.includes(score) ? score : '';
+}
+
+function scoreStatus(row) {
+  if (edits[row.image_id]?.pattern) return 'reviewed';
+  if (row.forewing_provisional) return 'provisional_visual';
+  return '';
+}
+
+function reviewExcluded(row) {
+  const baseline = hindwingCrops ? row.hindwing_excluded : row.forewing_excluded;
+  return edits[row.image_id]?.excluded ?? (baseline === true);
+}
+
+function saveReview(row, changes) {
+  edits[row.image_id] = { ...edits[row.image_id], ...changes };
   try {
-    localStorage.setItem(forewingKey, JSON.stringify(forewingEdits));
-    get('forewingSaveStatus').textContent = `Review saved in this browser for ${row.filename}.`;
+    localStorage.setItem(reviewKey, JSON.stringify(edits));
+    get('reviewSaveStatus').textContent = `Review saved in this browser for ${cropped ? row.image_id : row.filename}.`;
   } catch {
-    get('forewingSaveStatus').textContent = 'Browser storage unavailable. Export your review to keep these changes.';
+    get('reviewSaveStatus').textContent = 'Browser storage unavailable. Export your review to keep these changes.';
   }
 }
 
-function forewingControls(row) {
+function reviewControls(row) {
   const wrapper = element('div');
   const status = element('div', '', 'forewing-card-status');
   const controls = element('div', '', 'forewing-controls');
   controls.setAttribute('role', 'group');
-  controls.setAttribute('aria-label', `Forewing pattern for ${row.image_id}`);
-  const buttons = forewingStates.map(state => {
+  controls.setAttribute('aria-label', `${scoreLabel} for ${row.image_id}`);
+  const buttons = states.map(state => {
     const button = element('button', state);
     button.type = 'button';
     button.addEventListener('click', () => {
-      saveForewing(row, { pattern: state });
+      saveReview(row, { pattern: state });
       update();
     });
     return button;
@@ -86,15 +141,16 @@ function forewingControls(row) {
   const exclude = element('button', '', 'forewing-exclude');
   exclude.type = 'button';
   exclude.addEventListener('click', () => {
-    saveForewing(row, { excluded: !forewingExcluded(row) });
+    saveReview(row, { excluded: !reviewExcluded(row) });
     render();
   });
 
   function update() {
-    const pattern = forewingScore(row);
-    const excluded = forewingExcluded(row);
-    status.textContent = excluded ? `Excluded · ${pattern || 'Unscored'}` : (pattern || 'Unscored');
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(forewingStates[i] === pattern)));
+    const score = reviewScore(row) || 'Unscored';
+    const excluded = reviewExcluded(row);
+    const provisional = scoreStatus(row) === 'provisional_visual' ? ' · Provisional' : '';
+    status.textContent = `${excluded ? 'Excluded · ' : ''}${score}${provisional}`;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(states[i] === score)));
     exclude.textContent = excluded ? 'Restore' : 'Exclude';
   }
 
@@ -106,17 +162,26 @@ function forewingControls(row) {
 
 function card(row) {
   const result = element('article', '', 'card');
-  const button = element('button', '', 'photo adult-photo');
+  const button = element('button', '', cropped ? 'photo wing-photo' : 'photo adult-photo');
   button.type = 'button';
   button.setAttribute('aria-label', `Enlarge ${row.image_id}`);
-  button.style.backgroundImage = `url("${row.sheet}")`;
-  button.style.backgroundSize = `${100 * row.cols}% ${100 * row.rows}%`;
-  button.style.backgroundPosition = `${position(row.x, row.cols)} ${position(row.y, row.rows)}`;
-  button.addEventListener('click', () => openPhoto(row));
-  const meta = element('div', row.filename, 'meta');
-  meta.append(forewingControls(row));
+  if (cropped) {
+    const images = element('span', '', 'wing-images');
+    images.append(...wingImages(row, true));
+    button.append(images);
+    button.addEventListener('click', () => openCrops(row));
+  } else {
+    tileBackground(button, row);
+    button.addEventListener('click', () => openPhoto(row));
+  }
+  const meta = element('div', cropped ? row.image_id : row.filename, 'meta');
+  meta.append(reviewControls(row));
   result.append(button, meta);
   return result;
+}
+
+function cropFilenames(row) {
+  return row.crop_filenames ?? row.wings?.map(wing => wing.filename) ?? [];
 }
 
 function render() {
@@ -126,9 +191,10 @@ function render() {
   const matches = rows.filter(row =>
     (!cross || row.cross === cross) &&
     (!brood || row.brood === brood) &&
-    (get('showExcluded').checked || !forewingExcluded(row)) &&
-    (!query || row.image_id.toLowerCase().includes(query)));
-  get('stats').textContent = `${matches.length} of ${rows.length} adult photographs`;
+    (get('showExcluded').checked || !reviewExcluded(row)) &&
+    (!query || row.image_id.toLowerCase().includes(query) || row.filename.toLowerCase().includes(query) ||
+      cropFilenames(row).some(filename => filename.toLowerCase().includes(query))));
+  get('stats').textContent = `${matches.length} of ${rows.length} ${unit}`;
   const groups = new Map();
   for (const row of matches) {
     if (!groups.has(row.brood)) groups.set(row.brood, []);
@@ -137,7 +203,7 @@ function render() {
   const content = document.createDocumentFragment();
   for (const [name, items] of groups) {
     const section = element('section', '', 'group');
-    const grid = element('div', '', 'grid adult-grid');
+    const grid = element('div', '', cropped ? 'grid wing-grid' : 'grid adult-grid');
     for (const row of items) grid.append(card(row));
     section.append(element('h2', `${name} (${items.length})`), grid);
     content.append(section);
@@ -151,35 +217,65 @@ function updateBroods() {
   get('brood').replaceChildren(new Option('All broods', ''), ...broods.map(brood => new Option(brood)));
 }
 
+function exportReview() {
+  if (!rows.length) return;
+  const header = ['image_id', 'filename', 'cross', 'brood', scoreField, 'excluded'];
+  if (cropped) header.push('crop_filenames', 'score_status');
+  const records = rows.map(row => {
+    const fields = [row.image_id, row.filename, row.cross, row.brood, reviewScore(row), reviewExcluded(row) ? 'yes' : ''];
+    if (cropped) fields.push(cropFilenames(row).join('; '), scoreStatus(row));
+    return fields;
+  });
+  const csv = [header, ...records].map(fields =>
+    fields.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = element('a');
+  link.href = url;
+  link.download = cropped ? `${trait}_review.csv` : 'adult_forewing_pattern_review.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+if (cropped) {
+  const pinned = get('pinnedTab');
+  pinned.classList.remove('active');
+  pinned.removeAttribute('aria-current');
+  get(tab).classList.add('active');
+  get(tab).setAttribute('aria-current', 'page');
+  document.title = `${trait} | Euclea hybrids`;
+  get('galleryDescription').textContent = hindwingCrops ?
+    'Cropped hindwings by brood, from darkest to lightest.' :
+    'Cropped forewings by brood, ordered Inc-like, Palmate, Del-like, Ambiguous.';
+  get('searchLabel').textContent = 'Find specimen';
+  get('search').placeholder = 'Specimen ID or filename';
+  get('large').hidden = true;
+  get('largeWings').hidden = false;
+}
+if (hindwingCrops) get('exportReview').textContent = 'Export hindwing review CSV';
+
 get('close').addEventListener('click', () => get('viewer').close());
 get('viewer').addEventListener('close', () => { activePhoto = undefined; });
 get('cross').addEventListener('change', () => { updateBroods(); render(); });
 for (const id of ['brood', 'search']) get(id).addEventListener('input', render);
 get('showExcluded').addEventListener('change', render);
-get('exportForewing').addEventListener('click', () => {
-  if (!rows.length) return;
-  const header = ['image_id', 'filename', 'cross', 'brood', 'forewing_pattern', 'excluded'];
-  const csv = [header, ...rows.map(row => [
-    row.image_id, row.filename, row.cross, row.brood, forewingScore(row), forewingExcluded(row) ? 'yes' : ''
-  ])].map(fields => fields.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const link = element('a');
-  link.href = url;
-  link.download = 'adult_forewing_pattern_review.csv';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-get('stats').textContent = 'Loading adult photographs…';
-fetch('adults.json?v=forewing-reviewed-4')
+get('exportReview').addEventListener('click', exportReview);
+get('stats').textContent = `Loading ${unit}…`;
+fetch(cropped ? 'wing-crops.json?v=1' : 'adults.json?v=forewing-reviewed-4')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
-    const patternOrder = [...forewingStates, ''];
-    rows = data.filter(row => !row.excluded).sort((a, b) => order.indexOf(a.cross) - order.indexOf(b.cross) ||
-      a.brood.localeCompare(b.brood, undefined, {numeric:true}) ||
-      patternOrder.indexOf(forewingScore(a)) - patternOrder.indexOf(forewingScore(b)) ||
-      a.filename.localeCompare(b.filename));
-    get('cross').append(...order.map(cross => new Option(cross)));
+    const records = cropped ? data[hindwingCrops ? 'hindwing' : 'forewing'] : data;
+    const scoreOrder = [...states, ''];
+    rows = records.filter(row => !row.excluded).sort((a, b) =>
+      order.indexOf(a.cross) - order.indexOf(b.cross) ||
+      a.brood.localeCompare(b.brood, undefined, {numeric: true}) ||
+      (hindwingCrops
+        ? (a.hindwing_order ?? Infinity) - (b.hindwing_order ?? Infinity)
+        : scoreOrder.indexOf(reviewScore(a)) - scoreOrder.indexOf(reviewScore(b))) ||
+      a.filename.localeCompare(b.filename) ||
+      a.image_id.localeCompare(b.image_id, undefined, {numeric: true}));
+    const crosses = new Set(rows.map(row => row.cross));
+    get('cross').append(...order.filter(cross => !cropped || crosses.has(cross)).map(cross => new Option(cross)));
     updateBroods();
     render();
   })
-  .catch(() => { get('stats').textContent = 'Could not load the adult photographs. Reload to try again.'; });
+  .catch(() => { get('stats').textContent = `Could not load the ${unit}. Reload to try again.`; });

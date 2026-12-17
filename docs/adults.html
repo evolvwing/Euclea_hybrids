@@ -5,30 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pinned_adults | Euclea hybrids</title>
   <link rel="stylesheet" href="style.css?v=c48b29819012">
-  <link rel="stylesheet" href="adults.css?v=pinned-adults-1">
-  <script src="adults.js?v=pinned-adults-1" defer></script>
+  <link rel="stylesheet" href="adults.css?v=wing-crops-1">
+  <script src="adults.js?v=wing-crops-1" defer></script>
 </head>
 <body>
 <header>
   <div class="eyebrow">EUCLEA / PHENOTYPE REVIEW</div>
   <h1>Euclea hybrid phenotypes</h1>
-  <p>Review adult dorsal photographs and compare color phenotypes by brood.</p>
+  <p id="galleryDescription">Review adult dorsal photographs and compare color phenotypes by brood.</p>
   <nav aria-label="Phenotype galleries">
     <a href="./?trait=instars">F1 hybrid larvae (L1 to L8)</a>
     <a href="./?trait=crimson">Larval dorsal crimson patches</a>
     <a href="./?trait=dorsal">Larval dorsal orange lines</a>
-    <a href="adults.html" class="active" aria-current="page">Pinned_adults</a>
+    <a id="pinnedTab" href="adults.html" class="active" aria-current="page">Pinned_adults</a>
+    <a id="forewingTab" href="adults.html?trait=FWs_cropped">FWs_cropped</a>
+    <a id="hindwingTab" href="adults.html?trait=HWs_cropped">HWs_cropped</a>
   </nav>
 </header>
 <main>
   <section class="toolbar">
     <label>Cross<select id="cross"><option value="">All crosses</option></select></label>
     <label>Brood<select id="brood"><option value="">All broods</option></select></label>
-    <label class="search">Find photograph<input id="search" placeholder="Filename or crop ID" type="search"></label>
+    <label class="search"><span id="searchLabel">Find photograph</span><input id="search" placeholder="Filename or crop ID" type="search"></label>
     <label id="excludedFilter"><input id="showExcluded" type="checkbox">Show excluded</label>
-    <button id="exportForewing" type="button">Export forewing review CSV</button>
+    <button id="exportReview" type="button">Export forewing review CSV</button>
   </section>
-  <p id="forewingSaveStatus" class="note" role="status"></p>
+  <p id="reviewSaveStatus" class="note" role="status"></p>
   <div id="stats" role="status"></div>
   <div id="gallery"></div>
 </main>
@@ -39,6 +41,7 @@
   </div>
   <div class="adult-view">
     <canvas id="large" role="img" aria-label="Adult dorsal photograph"></canvas>
+    <div id="largeWings" class="wing-images" hidden></div>
   </div>
 </dialog>
 </body>

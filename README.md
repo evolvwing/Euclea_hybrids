@@ -10,6 +10,12 @@ Browse 173 adult moths in the [Pinned_adults gallery](https://evolvwing.github.i
 
 Within each brood, moths are sorted by the reviewed forewing pattern scores and then by filename. Scores and exclusions save in the current browser and can be exported to CSV. Use Show excluded to review or restore exclusions. [Initial hindwing visual assessments](data/adult_hindwing_melanism.csv)
 
+## Cropped adult wings
+
+[FWs_cropped](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=FWs_cropped) and [HWs_cropped](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=HWs_cropped) each show 295 specimens across seven F2 and backcross broods. A specimen with both wings has one card and one set of review buttons. Identical crop files appear once on the card, with both filenames retained for search and export.
+
+Forewings start in provisional visual order within each brood (Inc-like, Palmate, Del-like, Ambiguous). Reload after editing forewing calls to apply the updated sort. Hindwings run from darker to lighter using the median weighted RGB brightness of warm-colored wing pixels, averaged across the available sides. Each tab saves scores and exclusions in the current browser and exports one row per specimen.
+
 ## F1 Brood Plots
 
 [Figure 2, plotting workflow, and style guide](f1-brood-plots/README.md) for the crossing design, egg production, cocoon outcomes, development time, diapause, and forewing size.
