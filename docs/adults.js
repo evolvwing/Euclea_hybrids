@@ -1,18 +1,15 @@
 'use strict';
 
 const get = id => document.getElementById(id);
-const order = ['F2', 'BC', 'F1', 'Inc', 'Del'];
-const forewing = new URLSearchParams(location.search).get('trait') === 'forewing';
+const order = ['Inc', 'Del', 'F1', 'F2', 'BC'];
 const photos = new Map();
 const forewingStates = ['Inc-like', 'Palmate', 'Del-like', 'Ambiguous'];
 const forewingKey = 'euclea-adult-forewing-v4';
 let forewingEdits = {};
-if (forewing) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(forewingKey) || '{}');
-    if (saved && typeof saved === 'object') forewingEdits = saved;
-  } catch {}
-}
+try {
+  const saved = JSON.parse(localStorage.getItem(forewingKey) || '{}');
+  if (saved && typeof saved === 'object') forewingEdits = saved;
+} catch {}
 const position = (index, total) => total < 2 ? '0%' : `${100 * index / (total - 1)}%`;
 let rows = [];
 let activePhoto;
@@ -117,7 +114,7 @@ function card(row) {
   button.style.backgroundPosition = `${position(row.x, row.cols)} ${position(row.y, row.rows)}`;
   button.addEventListener('click', () => openPhoto(row));
   const meta = element('div', row.filename, 'meta');
-  if (forewing) meta.append(forewingControls(row));
+  meta.append(forewingControls(row));
   result.append(button, meta);
   return result;
 }
@@ -129,7 +126,7 @@ function render() {
   const matches = rows.filter(row =>
     (!cross || row.cross === cross) &&
     (!brood || row.brood === brood) &&
-    (!forewing || get('showExcluded').checked || !forewingExcluded(row)) &&
+    (get('showExcluded').checked || !forewingExcluded(row)) &&
     (!query || row.image_id.toLowerCase().includes(query)));
   get('stats').textContent = `${matches.length} of ${rows.length} adult photographs`;
   const groups = new Map();
@@ -158,28 +155,20 @@ get('close').addEventListener('click', () => get('viewer').close());
 get('viewer').addEventListener('close', () => { activePhoto = undefined; });
 get('cross').addEventListener('change', () => { updateBroods(); render(); });
 for (const id of ['brood', 'search']) get(id).addEventListener('input', render);
-if (forewing) {
-  get('hindwingTab').classList.remove('active');
-  get('forewingTab').classList.add('active');
-  get('traitTitle').textContent = 'Forewing pattern';
-  get('criterion').textContent = 'Within each brood, moths are sorted by forewing pattern. Review edits save in this browser and can be exported as CSV. Reload to apply the new sort order.';
-  for (const id of ['forewingGuide', 'excludedFilter', 'forewingSaveStatus', 'exportForewing']) get(id).hidden = false;
-  get('showExcluded').addEventListener('change', render);
-  get('exportForewing').addEventListener('click', () => {
-    if (!rows.length) return;
-    const header = ['image_id', 'filename', 'cross', 'brood', 'forewing_pattern', 'excluded'];
-    const csv = [header, ...rows.map(row => [
-      row.image_id, row.filename, row.cross, row.brood, forewingScore(row), forewingExcluded(row) ? 'yes' : ''
-    ])].map(fields => fields.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const link = element('a');
-    link.href = url;
-    link.download = 'adult_forewing_pattern_review.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-}
-get(forewing ? 'forewingTab' : 'hindwingTab').setAttribute('aria-current', 'page');
+get('showExcluded').addEventListener('change', render);
+get('exportForewing').addEventListener('click', () => {
+  if (!rows.length) return;
+  const header = ['image_id', 'filename', 'cross', 'brood', 'forewing_pattern', 'excluded'];
+  const csv = [header, ...rows.map(row => [
+    row.image_id, row.filename, row.cross, row.brood, forewingScore(row), forewingExcluded(row) ? 'yes' : ''
+  ])].map(fields => fields.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = element('a');
+  link.href = url;
+  link.download = 'adult_forewing_pattern_review.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 get('stats').textContent = 'Loading adult photographs…';
 fetch('adults.json?v=forewing-reviewed-4')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
@@ -187,9 +176,7 @@ fetch('adults.json?v=forewing-reviewed-4')
     const patternOrder = [...forewingStates, ''];
     rows = data.filter(row => !row.excluded).sort((a, b) => order.indexOf(a.cross) - order.indexOf(b.cross) ||
       a.brood.localeCompare(b.brood, undefined, {numeric:true}) ||
-      (forewing
-        ? patternOrder.indexOf(forewingScore(a)) - patternOrder.indexOf(forewingScore(b))
-        : (a.hindwing_order ?? Infinity) - (b.hindwing_order ?? Infinity)) ||
+      patternOrder.indexOf(forewingScore(a)) - patternOrder.indexOf(forewingScore(b)) ||
       a.filename.localeCompare(b.filename));
     get('cross').append(...order.map(cross => new Option(cross)));
     updateBroods();

@@ -4,11 +4,11 @@
 
 Larval color phenotyping in *Euclea incisa*, *E. incisa × E. delphinii* F1 hybrids, F2 broods, and backcrosses. Includes a developmental contact sheet with 308 displayed F1 larval crops, plus 474 phenotype-review photographs, phenotype calls, and reproducible segregation analyses.
 
-## Adult dorsal phenotypes
+## Pinned_adults
 
-Browse [Hindwing melanism](https://evolvwing.github.io/Euclea_hybrids/adults.html) and [Forewing pattern](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=forewing). Each photo represents one moth. Both galleries show 173 photos. Two source photos (DSC_7656.JPG and DSC_7715.JPG) are excluded because the flash did not fire. Cross class and brood follow the source folders. The 5:3 crops align the body head-up and target a 12% margin along the limiting dimension. The web gallery uses downsized previews.
+Browse 173 adult moths in the [Pinned_adults gallery](https://evolvwing.github.io/Euclea_hybrids/adults.html). The gallery shows Inc, Del, and F1 first, followed by the F2 and backcross broods. Two source photos (DSC_7656.JPG and DSC_7715.JPG) are excluded because the flash did not fire. Cross class and brood follow the source folders. The 5:3 crops align the body head-up and target a 12% margin along the limiting dimension. The web gallery uses downsized previews.
 
-The Hindwing melanism gallery orders moths from darker to lighter within each brood. The approximate display order starts from the initial visual assessment and uses hindwing-to-forewing contrast within each photograph to refine it. Photos without a reliable visual assessment appear last. The [initial visual assessment CSV](data/adult_hindwing_melanism.csv) remains available as a record. The Forewing pattern gallery sorts moths within each brood by trait state and then by filename. Its options are Inc-like, Palmate, Del-like and Ambiguous, with the reviewed CSV scores loaded for all 173 displayed moths. Scores and exclusions save in the current browser and can be exported to CSV. Forewing review exclusions can be restored using Show excluded.
+Within each brood, moths are sorted by the reviewed forewing pattern scores and then by filename. Scores and exclusions save in the current browser and can be exported to CSV. Use Show excluded to review or restore exclusions. [Initial hindwing visual assessments](data/adult_hindwing_melanism.csv)
 
 ## F1 Brood Plots
 

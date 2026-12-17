@@ -6,7 +6,6 @@
   .adult-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-#forewingGuide { padding-inline-start: 1.4rem; line-height: 1.6; }
 #excludedFilter { flex-direction: row; align-items: center; min-height: 44px; }
 #excludedFilter input { margin: 0; }
 .forewing-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
