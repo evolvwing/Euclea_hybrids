@@ -14,7 +14,7 @@ Within each brood, moths are sorted by the reviewed forewing pattern scores and 
 
 [FWs_cropped](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=FWs_cropped) and [HWs_cropped](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=HWs_cropped) each show 295 specimens across seven F2 and backcross broods. A specimen with both wings has one card and one set of review buttons. Identical crop files appear once on the card, with both filenames retained for search and export.
 
-Forewings are sorted by pattern within each brood (Inc-like, Palmate, Del-like, Ambiguous). Initial visual calls are marked provisional until reviewed. Reload after editing forewing calls to apply the updated sort. Hindwings run from darker to lighter using the median weighted RGB brightness of warm-colored wing pixels, averaged across the available sides. Each tab saves scores and exclusions in the current browser and exports one row per specimen.
+Forewings are sorted by pattern within each brood (Inc-like, Palmate, Del-like, Ambiguous). Initial visual calls are marked provisional until reviewed. Reload after editing forewing calls to apply the updated sort. Hindwings are scored as Light or Dark-Intermediate, which pools the former Dark and Intermediate scores. Hindwings run from darker to lighter within each brood using the median weighted RGB brightness of warm-colored wing pixels, averaged across the available sides. Each tab saves scores and exclusions in the current browser and exports one row per specimen.
 
 ## F1 Brood Plots
 

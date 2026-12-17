@@ -8,7 +8,7 @@ const cropped = forewingCrops || hindwingCrops;
 const tab = forewingCrops ? 'forewingTab' : hindwingCrops ? 'hindwingTab' : 'pinnedTab';
 const order = cropped ? ['F2', 'BC', 'F1', 'Inc', 'Del'] : ['Inc', 'Del', 'F1', 'F2', 'BC'];
 const scoreField = hindwingCrops ? 'hindwing_melanism' : 'forewing_pattern';
-const states = hindwingCrops ? ['Dark', 'Intermediate', 'Light', 'Unclear'] :
+const states = hindwingCrops ? ['Light', 'Dark-Intermediate'] :
   ['Inc-like', 'Palmate', 'Del-like', 'Ambiguous'];
 const reviewKey = hindwingCrops ? 'euclea-hindwing-crops-v1' :
   forewingCrops ? 'euclea-forewing-crops-v1' : 'euclea-adult-forewing-v4';
@@ -99,12 +99,13 @@ function openCrops(row) {
 
 function reviewScore(row) {
   const score = edits[row.image_id]?.pattern ?? row[scoreField];
+  if (hindwingCrops && (score === 'Dark' || score === 'Intermediate')) return 'Dark-Intermediate';
   return states.includes(score) ? score : '';
 }
 
 function scoreStatus(row) {
+  if (hindwingCrops) return reviewScore(row) ? 'reviewed' : '';
   if (edits[row.image_id]?.pattern) return 'reviewed';
-  if (hindwingCrops) return states.includes(row.hindwing_melanism) ? 'reviewed' : '';
   if (row.forewing_provisional) return 'provisional_visual';
   if (forewingCrops && row.forewing_provisional === false) return 'reviewed';
   return '';
@@ -262,7 +263,7 @@ for (const id of ['brood', 'search']) get(id).addEventListener('input', render);
 get('showExcluded').addEventListener('change', render);
 get('exportReview').addEventListener('click', exportReview);
 get('stats').textContent = `Loading ${unit}…`;
-fetch(cropped ? 'wing-crops.json?v=hindwing-review-2' : 'adults.json?v=forewing-reviewed-4')
+fetch(cropped ? 'wing-crops.json?v=hindwing-binary-1' : 'adults.json?v=forewing-reviewed-4')
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
     const records = cropped ? data[hindwingCrops ? 'hindwing' : 'forewing'] : data;
