@@ -2,11 +2,13 @@
 
 const get = id => document.getElementById(id);
 const trait = new URLSearchParams(location.search).get('trait');
+const fullAdults = trait === 'all_f2_bc_adults';
 const forewingCrops = trait === 'FWs_cropped';
 const hindwingCrops = trait === 'HWs_cropped';
 const cropped = forewingCrops || hindwingCrops;
-const tab = forewingCrops ? 'forewingTab' : hindwingCrops ? 'hindwingTab' : 'pinnedTab';
-const order = cropped ? ['F2', 'BC', 'F1', 'Inc', 'Del'] : ['Inc', 'Del', 'F1', 'F2', 'BC'];
+const tab = fullAdults ? 'fullAdultTab' : forewingCrops ? 'forewingTab' : hindwingCrops ? 'hindwingTab' : 'pinnedTab';
+const order = fullAdults ? ['F2', 'BC'] :
+  cropped ? ['F2', 'BC', 'F1', 'Inc', 'Del'] : ['Inc', 'Del', 'F1', 'F2', 'BC'];
 const scoreField = hindwingCrops ? 'hindwing_melanism' : 'forewing_pattern';
 const states = hindwingCrops ? ['Light', 'Dark-Intermediate'] :
   ['Inc-like', 'Palmate', 'Del-like', 'Ambiguous'];
@@ -97,6 +99,15 @@ function openCrops(row) {
   get('viewer').showModal();
 }
 
+function openFullAdult(row) {
+  get('viewName').textContent = row.filename;
+  const image = get('largeAdultPhoto');
+  image.alt = `${row.brood} adults in ${row.filename}`;
+  image.src = row.src;
+  get('viewFullPhoto').href = row.src;
+  get('viewer').showModal();
+}
+
 function reviewScore(row) {
   const score = edits[row.image_id]?.pattern ?? row[scoreField];
   if (hindwingCrops && (score === 'Dark' || score === 'Intermediate')) return 'Dark-Intermediate';
@@ -175,10 +186,11 @@ function card(row) {
     button.addEventListener('click', () => openCrops(row));
   } else {
     tileBackground(button, row);
-    button.addEventListener('click', () => openPhoto(row));
+    if (fullAdults) button.classList.add('full-adult-photo');
+    button.addEventListener('click', () => fullAdults ? openFullAdult(row) : openPhoto(row));
   }
   const meta = element('div', cropped ? row.image_id : row.filename, 'meta');
-  meta.append(reviewControls(row));
+  if (!fullAdults) meta.append(reviewControls(row));
   result.append(button, meta);
   return result;
 }
@@ -194,7 +206,7 @@ function render() {
   const matches = rows.filter(row =>
     (!cross || row.cross === cross) &&
     (!brood || row.brood === brood) &&
-    (get('showExcluded').checked || !reviewExcluded(row)) &&
+    (fullAdults || get('showExcluded').checked || !reviewExcluded(row)) &&
     (!query || row.image_id.toLowerCase().includes(query) || row.filename.toLowerCase().includes(query) ||
       cropFilenames(row).some(filename => filename.toLowerCase().includes(query))));
   get('stats').textContent = `${matches.length} of ${rows.length} ${unit}`;
@@ -239,19 +251,27 @@ function exportReview() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-if (cropped) {
+if (fullAdults || cropped) {
   const pinned = get('pinnedTab');
   pinned.classList.remove('active');
   pinned.removeAttribute('aria-current');
   get(tab).classList.add('active');
   get(tab).setAttribute('aria-current', 'page');
-  document.title = `${trait} | Euclea hybrids`;
+  document.title = `${get(tab).textContent} | Euclea hybrids`;
+  get('large').hidden = true;
+}
+if (fullAdults) {
+  get('galleryDescription').textContent = 'Brightness-corrected full photographs of F2 and backcross adults by brood.';
+  get('search').placeholder = 'Filename';
+  get('fullAdultView').hidden = false;
+  for (const id of ['excludedFilter', 'exportReview', 'reviewSaveStatus']) get(id).hidden = true;
+}
+if (cropped) {
   get('galleryDescription').textContent = hindwingCrops ?
     'Cropped hindwings by brood, from darkest to lightest.' :
     'Cropped forewings by brood, ordered Inc-like, Palmate, Del-like, Ambiguous.';
   get('searchLabel').textContent = 'Find specimen';
   get('search').placeholder = 'Specimen ID or filename';
-  get('large').hidden = true;
   get('largeWings').hidden = false;
 }
 if (hindwingCrops) get('exportReview').textContent = 'Export hindwing review CSV';
@@ -263,7 +283,9 @@ for (const id of ['brood', 'search']) get(id).addEventListener('input', render);
 get('showExcluded').addEventListener('change', render);
 get('exportReview').addEventListener('click', exportReview);
 get('stats').textContent = `Loading ${unit}…`;
-fetch(cropped ? 'wing-crops.json?v=wing-review-4' : 'adults.json?v=forewing-reviewed-4')
+const dataPath = fullAdults ? 'full-adults.json?v=1' :
+  cropped ? 'wing-crops.json?v=wing-review-4' : 'adults.json?v=forewing-reviewed-4';
+fetch(dataPath)
   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
   .then(data => {
     const records = cropped ? data[hindwingCrops ? 'hindwing' : 'forewing'] : data;
@@ -271,7 +293,7 @@ fetch(cropped ? 'wing-crops.json?v=wing-review-4' : 'adults.json?v=forewing-revi
     rows = records.filter(row => !row.excluded).sort((a, b) =>
       order.indexOf(a.cross) - order.indexOf(b.cross) ||
       a.brood.localeCompare(b.brood, undefined, {numeric: true}) ||
-      (hindwingCrops
+      (fullAdults ? 0 : hindwingCrops
         ? (a.hindwing_order ?? Infinity) - (b.hindwing_order ?? Infinity)
         : scoreOrder.indexOf(reviewScore(a)) - scoreOrder.indexOf(reviewScore(b))) ||
       a.filename.localeCompare(b.filename) ||

@@ -10,6 +10,10 @@ Browse 173 adult moths in the [Pinned_adults gallery](https://evolvwing.github.i
 
 Within each brood, moths are sorted by the reviewed forewing pattern scores and then by filename. Scores and exclusions save in the current browser and can be exported to CSV. Use Show excluded to review or restore exclusions. [Initial hindwing visual assessments](data/adult_hindwing_melanism.csv)
 
+## All F2 and BC adults
+
+The [all F2 and BC adults gallery](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=all_f2_bc_adults) shows 35 brightness-corrected full photographs across seven broods. Select a photograph to enlarge the full frame.
+
 ## Cropped adult wings
 
 [FWs_cropped](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=FWs_cropped) and [HWs_cropped](https://evolvwing.github.io/Euclea_hybrids/adults.html?trait=HWs_cropped) each show 295 specimens across seven F2 and backcross broods. A specimen with both wings has one card and one set of review buttons. Identical crop files appear once on the card, with both filenames retained for search and export.

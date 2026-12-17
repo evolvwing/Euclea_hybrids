@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pinned_adults | Euclea hybrids</title>
   <link rel="stylesheet" href="style.css?v=c48b29819012">
-  <link rel="stylesheet" href="adults.css?v=wing-crops-1">
-  <script src="adults.js?v=wing-review-4" defer></script>
+  <link rel="stylesheet" href="adults.css?v=all-adults-1">
+  <script src="adults.js?v=all-adults-1" defer></script>
 </head>
 <body>
 <header>
@@ -18,6 +18,7 @@
     <a href="./?trait=crimson">Larval dorsal crimson patches</a>
     <a href="./?trait=dorsal">Larval dorsal orange lines</a>
     <a id="pinnedTab" href="adults.html" class="active" aria-current="page">Pinned_adults</a>
+    <a id="fullAdultTab" href="adults.html?trait=all_f2_bc_adults">all F2 and BC adults</a>
     <a id="forewingTab" href="adults.html?trait=FWs_cropped">FWs_cropped</a>
     <a id="hindwingTab" href="adults.html?trait=HWs_cropped">HWs_cropped</a>
   </nav>
@@ -42,6 +43,10 @@
   <div class="adult-view">
     <canvas id="large" role="img" aria-label="Adult dorsal photograph"></canvas>
     <div id="largeWings" class="wing-images" hidden></div>
+    <div id="fullAdultView" class="full-adult-view" hidden>
+      <img id="largeAdultPhoto" alt="">
+      <a id="viewFullPhoto" target="_blank" rel="noopener">Open full photo</a>
+    </div>
   </div>
 </dialog>
 </body>
